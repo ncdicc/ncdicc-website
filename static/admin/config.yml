@@ -1,7 +1,7 @@
 # NCDICC admin panel (Decap CMS). Log in at  https://YOUR-SITE.netlify.app/admin/
 backend:
   name: github
-  repo: YOUR_GITHUB_USERNAME/ncdicc-website   # <-- change this to your GitHub repo
+  repo: ncdicc-website   # <-- change this to your GitHub repo
   branch: main
 
 # For testing on your own computer: run `npx decap-server` next to `npm start`, then open /admin/
