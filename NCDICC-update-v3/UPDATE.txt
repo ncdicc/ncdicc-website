@@ -1,0 +1,5 @@
+NCDICC আপডেট v3 — কীভাবে বসাবেন (৫ মিনিট)
+1) এই ফোল্ডারের ভেতরের সবকিছু GitHub repository-তে Add file → Upload files দিয়ে ফেলুন → Commit changes।
+2) GitHub-এ static/admin/repo.js খুলে YOUR_GITHUB_USERNAME এর জায়গায় আপনার username বসান → Commit (একবারই)।
+3) Netlify → Project configuration → Forms → Enable form detection → Deploys → Trigger deploy।
+4) ১-২ মিনিট পর সাইট ও /admin/ Ctrl+Shift+R দিয়ে রিফ্রেশ করুন।
