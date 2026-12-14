@@ -54,6 +54,7 @@ const defaults = {
     { en: 'Culture', bn: 'সংস্কৃতি', text: 'কিরাত, হামদ-নাত, লেখালেখি ও বক্তৃতার মাধ্যমে সুস্থ ও সৃজনশীল ইসলামি সংস্কৃতির চর্চা।' }
   ],
   notices: [], google_verification: '',
+  prayer_fajr: 0, prayer_dhuhr: 0, prayer_asr: 0, prayer_maghrib: 0, prayer_isha: 0, asr_madhab: 'hanafi', hijri_offset: -1,
   email: '', phone: '', address: 'নৌবাহিনী কলেজ, ঢাকা\nঢাকা ক্যান্টনমেন্ট',
   facebook: '', youtube: '', instagram: '', whatsapp: '', site_url: ''
 };
@@ -129,7 +130,7 @@ function md(src) {
 
 /* ───────────────────────── layout ───────────────────────── */
 const NAV = [
-  ['home', '/', 'হোম'], ['about', '/about/', 'আমাদের সম্পর্কে'], ['activities', '/activities/', 'কার্যক্রম'],
+  ['home', '/', 'হোম'], ['about', '/about/', 'আমাদের সম্পর্কে'], ['activities', '/activities/', 'কার্যক্রম'], ['quiz', '/quiz/', 'কুইজ'],
   ['blog', '/blog/', 'ব্লগ'], ['panel', '/panel/', 'কমিটি'], ['gallery', '/gallery/', 'গ্যালারি'], ['contact', '/contact/', 'যোগাযোগ']
 ];
 
@@ -176,7 +177,14 @@ const PRELOADER = `<div id="preloader" role="status" aria-live="polite" aria-lab
 </div>
 <script>(function(){var p=document.getElementById('preloader');if(!p||getComputedStyle(p).display==='none'){document.documentElement.classList.add('ready');return}var t0=Date.now(),done=false;function hide(){if(done)return;done=true;p.classList.add('done');setTimeout(function(){document.documentElement.classList.add('ready')},450);setTimeout(function(){if(p.parentNode)p.parentNode.removeChild(p)},1000)}function ready(){setTimeout(hide,Math.max(0,3100-(Date.now()-t0)))}if(document.readyState==='complete')ready();else window.addEventListener('load',ready);setTimeout(hide,7000)})();</script>`;
 
-function layout({ title, desc, url, image, nav, body, ld = [], type = 'website', noindex = false }) {
+const ICON = {
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', activities: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  blog: '<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h6"/>', quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.7-2.5 2-2.5 3.5M12 17h.01"/>', panel: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 5.5a3 3 0 010 5M18 14.5c1.7.8 3 2.7 3 5.5"/>',
+  more: '<path d="M4 7h16M4 12h16M4 17h16"/>'
+};
+const BOTTOM = [['home', '/', 'হোম'], ['activities', '/activities/', 'কার্যক্রম'], ['blog', '/blog/', 'ব্লগ'], ['panel', '/panel/', 'কমিটি']];
+
+function layout({ title, desc, url, image, nav, body, ld = [], type = 'website', noindex = false, scripts = '' }) {
   const full = title ? `${title} | ${S.short}` : `${S.short} — ${S.college_bn} ${S.club_bn}`;
   const d = desc || S.about_short;
   const og = image ? abs(image) : abs('/images/og-default.png');
@@ -244,7 +252,8 @@ ${body}
   </div>
   <div class="container foot-bottom"><span>© ${bnNum(new Date().getFullYear())} ${esc(S.short)} · সর্বস্বত্ব সংরক্ষিত</span><span>শিক্ষাই প্রগতি · <a href="/admin/" rel="nofollow">অ্যাডমিন</a></span></div>
 </footer>
-<script src="${JS}" defer></script>
+<nav class="bottom-nav" aria-label="দ্রুত মেনু">${BOTTOM.map(([k, h, l]) => `<a href="${h}"${k === nav ? ' class="active"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${l}</span></a>`).join('')}<button type="button" class="bn-more" aria-label="আরও মেনু"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.more}</svg><span>আরও</span></button></nav>
+${scripts}<script src="${JS}" defer></script>
 </body>
 </html>`;
 }
@@ -304,21 +313,35 @@ function home() {
       <div class="hero-cta" style="--i:3"><a class="btn primary" href="/activities/">আমাদের কার্যক্রম</a><a class="btn light" href="/contact/?subject=member">ক্লাবে যোগ দিন</a></div>
       <figure class="verse" style="--i:4"><blockquote>পড়ো তোমার প্রভুর নামে</blockquote><figcaption>— সূরা আলাক, আয়াত ১</figcaption></figure>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <svg class="hero-star" viewBox="0 0 200 200"><g fill="none" stroke="#e0a82e" stroke-width="1.2"><rect x="40" y="40" width="120" height="120"/><rect x="40" y="40" width="120" height="120" transform="rotate(45 100 100)"/><circle cx="100" cy="100" r="86" stroke-dasharray="2 6"/></g></svg>
+    <div class="hero-art">
+      <svg class="hero-star" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#e0a82e" stroke-width="1.2"><rect x="40" y="40" width="120" height="120"/><rect x="40" y="40" width="120" height="120" transform="rotate(45 100 100)"/><circle cx="100" cy="100" r="86" stroke-dasharray="2 6"/></g></svg>
       <img class="hero-logo main" src="/images/logo-club.webp" width="512" height="512" alt="" fetchpriority="high">
+      <div class="hijri-card" id="hijri-card" data-hijri-offset="${Number(S.hijri_offset) || 0}">
+        <svg class="hj-star" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><rect x="20" y="20" width="60" height="60"/><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/></g></svg>
+        <div class="hj-top"><span class="hj-ar" lang="ar" dir="rtl">السلام عليكم ورحمة الله</span><span class="hj-wel" id="hj-greet">আসসালামু আলাইকুম · স্বাগতম</span></div>
+        <div class="hj-main"><div class="hj-day" id="hj-day">··</div><div class="hj-mon"><b id="hj-month">হিজরি তারিখ</b><span id="hj-month-ar" lang="ar" dir="rtl"></span><em id="hj-year"></em></div></div>
+        <div class="hj-sep"></div>
+        <div class="hj-greg" id="hj-greg"></div>
+        <div class="hj-now" id="hj-now"></div>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="strip"><div class="container strip-grid">
   <div class="stats">${stats.map(([n, l]) => `<div class="stat"><strong data-count="${n}">${bnNum(n)}</strong><span>${l}</span></div>`).join('')}</div>
-  <div class="prayer" id="prayer" aria-live="polite"><div class="prayer-head"><strong>আজকের নামাজের সময়</strong><span id="prayer-date">ঢাকা</span></div><div class="prayer-list" id="prayer-list"><span class="muted">লোড হচ্ছে…</span></div><small>আনুমানিক সময় · স্থানীয় জামাতের সময় ভিন্ন হতে পারে</small></div>
+  <div class="prayer" id="prayer" data-madhab="${esc(S.asr_madhab)}" data-off="${['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map((k) => Number(S['prayer_' + k]) || 0).join(',')}">
+    <div class="prayer-head"><strong>নামাজের সময় · ঢাকা</strong><span id="prayer-date"></span></div>
+    <div class="prayer-now"><span class="pn-label" id="pn-label">চলমান ওয়াক্ত</span><b id="pn-name">—</b><span class="pn-left" id="pn-left"></span></div>
+    <div class="prayer-bar"><i id="pn-fill"></i></div>
+    <div class="prayer-list" id="prayer-list">${['ফজর', 'সূর্যোদয়', 'যোহর', 'আসর', 'মাগরিব', 'এশা'].map((n) => `<div><b>${n}</b><span>··:··</span></div>`).join('')}</div>
+    <small>ঢাকার জন্য গণনা · স্থানীয় জামাত/ইসলামিক ফাউন্ডেশনের সময়সূচির সঙ্গে সামান্য পার্থক্য হতে পারে</small>
+  </div>
 </div></section>
 
 <section class="section pillars-sec"><div class="container">
   <div class="sec-head center-head"><div><p class="kicker">আমাদের মূলমন্ত্র</p><h2>শান্তি · দাওয়াহ · সংস্কৃতি</h2></div></div>
-  <div class="pillars">${S.pillars.map((x, i) => `<article class="pillar reveal" style="--d:${i * 0.12}s"><svg class="pillar-ico" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="24" y="24" width="52" height="52"/><rect x="24" y="24" width="52" height="52" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="${10 + i * 2}"/></g></svg><span class="pillar-en">${esc(x.en)}</span><h3>${esc(x.bn)}</h3><p>${esc(x.text)}</p></article>`).join('')}</div>
+  <div class="pillars snap">${S.pillars.map((x, i) => `<article class="pillar reveal" style="--d:${i * 0.12}s"><svg class="pillar-ico" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="24" y="24" width="52" height="52"/><rect x="24" y="24" width="52" height="52" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="${10 + i * 2}"/></g></svg><span class="pillar-en">${esc(x.en)}</span><h3>${esc(x.bn)}</h3><p>${esc(x.text)}</p></article>`).join('')}</div>
 </div></section>
 
 <section class="section tint"><div class="container about-grid">
@@ -328,17 +351,16 @@ function home() {
 
 <section class="section tint"><div class="container">
   <div class="sec-head"><div><p class="kicker">সাম্প্রতিক</p><h2>আমাদের কার্যক্রম</h2></div><a class="more" href="/activities/">সব কার্যক্রম →</a></div>
-  ${activities.length ? `<div class="grid">${activities.slice(0, 3).map(actCard).join('')}</div>` : '<p class="empty">শীঘ্রই কার্যক্রম যুক্ত হবে।</p>'}
+  ${activities.length ? `<div class="grid snap">${activities.slice(0, 3).map(actCard).join('')}</div>` : '<p class="empty">শীঘ্রই কার্যক্রম যুক্ত হবে।</p>'}
 </div></section>
 
 <section class="section"><div class="container">
   <div class="sec-head"><div><p class="kicker">লেখালেখি</p><h2>ব্লগ থেকে</h2></div><a class="more" href="/blog/">সব লেখা →</a></div>
-  ${posts.length ? `<div class="grid">${posts.slice(0, 3).map(postCard).join('')}</div>` : '<p class="empty">শীঘ্রই লেখা প্রকাশিত হবে।</p>'}
+  ${posts.length ? `<div class="grid snap">${posts.slice(0, 3).map(postCard).join('')}</div>` : '<p class="empty">শীঘ্রই লেখা প্রকাশিত হবে।</p>'}
 </div></section>
 
 ${cur ? `<section class="section dark"><div class="container">
   <div class="sec-head"><div><p class="kicker">নেতৃত্ব</p><h2>কার্যনির্বাহী কমিটি ${sessionLabel(cur)}</h2></div><a class="more" href="/panel/">পূর্ণ কমিটি →</a></div>
-  ${mentors.some((m) => String(m.session) === cur) ? `<h3 class="sub-title">মডারেটর ও মেন্টর</h3><div class="mentor-grid">${mentors.filter((m) => String(m.session) === cur).map(mentorCard).join('')}</div><h3 class="sub-title">কার্যনির্বাহী</h3>` : ''}
   <div class="member-grid">${curMembers.slice(0, 4).map((m) => memberCard(m, false)).join('')}</div>
 </div></section>` : ''}
 
@@ -346,7 +368,7 @@ ${cur ? `<section class="section dark"><div class="container">
   <div><h2>আপনিও হতে পারেন আমাদের পথচলার সঙ্গী</h2><p>সদস্য হতে চান, কিছু লিখতে চান কিংবা পরামর্শ দিতে চান — আমরা শুনতে চাই।</p></div>
   <div class="cta-btns"><a class="btn primary" href="/contact/?subject=member">সদস্য হতে চাই</a><a class="btn light" href="/contact/?subject=write">লেখা পাঠান</a></div>
 </div></section>`;
-  write('index.html', layout({ title: '', url: '/', nav: 'home', body, desc: S.about_short }));
+  write('index.html', layout({ title: '', url: '/', nav: 'home', body, desc: S.about_short, scripts: '<script src="/vendor/adhan.umd.min.js" defer></script>\n' }));
 }
 
 function about() {
@@ -359,10 +381,12 @@ function about() {
   write('about/index.html', layout({ title: 'আমাদের সম্পর্কে', url: '/about/', nav: 'about', body, desc: S.about_short, ld: [crumbs([['হোম', '/'], ['আমাদের সম্পর্কে', '/about/']])] }));
 }
 
+const ACT_TYPES = [['কুরআন ও হাদিস চর্চা', '📖'], ['ইসলামিক কুইজ', '🧠'], ['ক্যাম্পেইন', '📣'], ['সেমিনার ও আলোচনা', '🎙'], ['প্রতিযোগিতা', '🏆'], ['সেবামূলক', '🤝'], ['ধর্মীয় অনুষ্ঠান', '🕌'], ['সাংস্কৃতিক', '🎨']];
 function activitiesPages() {
   const cats = [...new Set(activities.map((a) => a.category).filter(Boolean))];
   const body = `${pageHead('কার্যক্রম', 'আমাদের কার্যক্রম', 'সেমিনার, প্রতিযোগিতা, সেবামূলক কাজ ও আয়োজনের ছবি ও বিবরণ।')}
 <section class="section"><div class="container">
+  <div class="types">${ACT_TYPES.map(([c, ic]) => { const n = activities.filter((a) => a.category === c).length; return `<a class="type" href="/activities/?cat=${encodeURIComponent(c)}" data-cat-link="${esc(c)}"><span class="type-ico" aria-hidden="true">${ic}</span><strong>${esc(c)}</strong><small>${n ? bnNum(n) + 'টি' : 'শীঘ্রই'}</small></a>`; }).join('')}</div>
   ${cats.length ? `<div class="filters" role="group" aria-label="ফিল্টার"><button class="chip-btn active" data-filter="">সব</button>${cats.map((c) => `<button class="chip-btn" data-filter="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
   ${activities.length ? `<div class="grid" id="act-grid" data-page="9">${activities.map(actCard).join('')}</div>${pager('act-grid')}` : '<p class="empty">এখনো কোনো কার্যক্রম যুক্ত হয়নি।</p>'}
 </div></section>`;
@@ -423,16 +447,26 @@ ${rel.length ? `<section class="section tint"><div class="container"><div class=
   }
 }
 
+const quiz = readDir('quiz');
+function quizPage() {
+  const data = quiz.map((q) => ({ question: q.question, a: q.a, b: q.b, c: q.c, d: q.d, answer: String(q.answer || 'a').toLowerCase(), explanation: q.explanation || '' })).filter((q) => q.question && q.a && q.b);
+  const body = `${pageHead('জ্ঞানের আসর', 'ইসলামিক কুইজ', 'নিজের ইসলামি জ্ঞান যাচাই করুন — প্রতিটি প্রশ্নের পর সঠিক উত্তর ও ব্যাখ্যা দেখুন।')}
+<section class="section"><div class="container narrow"><div id="quiz" class="quiz"><p class="empty">কুইজ লোড হচ্ছে…</p></div>
+<script type="application/json" id="quiz-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+<noscript><p class="empty">কুইজ খেলতে JavaScript চালু থাকা প্রয়োজন।</p></noscript></div></section>`;
+  write('quiz/index.html', layout({ title: 'ইসলামিক কুইজ', url: '/quiz/', nav: 'quiz', body, desc: 'NCDICC ইসলামিক কুইজ — নিজের ইসলামি জ্ঞান যাচাই করুন, প্রতিটি প্রশ্নের ব্যাখ্যাসহ।', scripts: '<script src="/assets/quiz.js" defer></script>\n', ld: [crumbs([['হোম', '/'], ['কুইজ', '/quiz/']])] }));
+}
+
 function panelPage() {
   const tabs = sessions.map((s) => `<button class="tab${s === sessions[0] ? ' active' : ''}" role="tab" data-session="${esc(s)}" aria-selected="${s === sessions[0]}">${sessionLabel(s)}</button>`).join('');
   const secs = sessions.map((s, i) => {
     const ms = members.filter((m) => String(m.session) === s);
     const mt = mentors.filter((m) => String(m.session) === s);
     return `<section class="panel-session" id="session-${esc(s)}" data-session="${esc(s)}" role="tabpanel"><h2 class="session-title">কার্যনির্বাহী কমিটি <span>${sessionLabel(s)}</span></h2>
-    ${mt.length ? `<h3 class="sub-title center">মডারেটর ও মেন্টর <small>শিক্ষক অভিভাবকবৃন্দ</small></h3><div class="mentor-grid">${mt.map(mentorCard).join('')}</div><h3 class="sub-title center">কার্যনির্বাহী সদস্যবৃন্দ</h3>` : ''}
-    <div class="member-grid">${ms.map((m, j) => memberCard(m, j < 2)).join('')}</div></section>`;
+    <div class="member-grid">${ms.map((m, j) => memberCard(m, j < 2)).join('')}</div>
+    ${mt.length ? `<h3 class="sub-title center">ক্লাব মডারেটর</h3><div class="mentor-grid">${mt.slice(0, 1).map(mentorCard).join('')}</div>` : ''}</section>`;
   }).join('');
-  const body = `${pageHead('নেতৃত্ব', 'কার্যনির্বাহী কমিটি', 'শিক্ষক অভিভাবক ও শিক্ষার্থী নেতৃত্ব — যাঁরা ক্লাবের পথচলাকে এগিয়ে নিচ্ছেন।')}
+  const body = `${pageHead('নেতৃত্ব', 'কার্যনির্বাহী কমিটি', 'যাঁরা ক্লাবের পথচলাকে এগিয়ে নিচ্ছেন — কার্যনির্বাহী কমিটি ও ক্লাব মডারেটর।')}
 <section class="section"><div class="container">${sessions.length ? `<div class="tabs" role="tablist" aria-label="সেশন">${tabs}</div>${secs}` : '<p class="empty">কমিটির তথ্য শীঘ্রই যুক্ত হবে।</p>'}</div></section>`;
   write('panel/index.html', layout({ title: 'কার্যনির্বাহী কমিটি', url: '/panel/', nav: 'panel', body, desc: `NCDICC কার্যনির্বাহী কমিটি ${sessions.map(bnNum).join(', ')} — সভাপতি, সাধারণ সম্পাদকসহ সকল সদস্যের তালিকা।`, ld: [crumbs([['হোম', '/'], ['কমিটি', '/panel/']])] }));
 }
@@ -460,6 +494,7 @@ function contactPages() {
     <label>ইমেইল<input name="email" type="email" required autocomplete="email"></label>
     <label>বার্তা <span class="muted">(ঐচ্ছিক — লেখা জমা দিলে এখানে লিখুন)</span><textarea name="message" rows="5"></textarea></label>
     <button class="btn primary" type="submit">পাঠিয়ে দিন</button>
+    <p class="form-msg" role="status" aria-live="polite" hidden></p>
   </form>
   <aside class="info"><h3>ক্লাব তথ্য</h3><ul>
     <li><strong>ঠিকানা</strong><span>${addr(S.address)}</span></li>
@@ -474,7 +509,7 @@ function contactPages() {
 }
 
 function seoFiles() {
-  const urls = [['/', new Date()], ['/about/'], ['/activities/'], ['/blog/'], ['/panel/'], ['/gallery/'], ['/contact/'],
+  const urls = [['/', new Date()], ['/about/'], ['/activities/'], ['/blog/'], ['/panel/'], ['/gallery/'], ['/quiz/'], ['/contact/'], ['/quiz/'],
     ...activities.map((a) => [`/activities/${slugOf(a)}/`, a.date]), ...posts.map((p) => [`/blog/${slugOf(p)}/`, p.date])];
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `<url><loc>${abs(u)}</loc>${d ? `<lastmod>${iso(d).slice(0, 10)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
@@ -489,6 +524,9 @@ fs.cpSync(STATIC, DIST, { recursive: true, filter: (s) => !s.startsWith(path.joi
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(DIST, CSS), cssFile);
 fs.writeFileSync(path.join(DIST, JS), jsFile);
+fs.writeFileSync(path.join(DIST, 'assets/site.css'), cssFile); // un-hashed copy used by the admin live preview
+fs.copyFileSync(path.join(SRC, 'quiz.js'), path.join(DIST, 'assets/quiz.js'));
+try { fs.writeFileSync(path.join(DIST, 'version.txt'), fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim() + '\n'); } catch { /* optional */ }
 await processImages();
-home(); about(); activitiesPages(); blogPages(); panelPage(); galleryPage(); contactPages(); seoFiles();
+home(); about(); activitiesPages(); blogPages(); quizPage(); panelPage(); galleryPage(); contactPages(); seoFiles();
 console.log(`✔ built: ${posts.length} posts, ${activities.length} activities, ${members.length} members, ${IMG.size} images → dist/ (${SITE_URL})`);

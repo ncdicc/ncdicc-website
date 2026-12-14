@@ -1,11 +1,12 @@
 # NCDICC admin panel (Decap CMS). Log in at  https://YOUR-SITE.netlify.app/admin/
 backend:
   name: github
-  repo: ncdicc/ncdicc-website # <-- change this to your GitHub repo
+  repo: YOUR_GITHUB_USERNAME/ncdicc-website   # <-- change this to your GitHub repo
   branch: main
 
 # For testing on your own computer: run `npx decap-server` next to `npm start`, then open /admin/
 local_backend: true
+search: true
 
 locale: bn
 site_url: /
@@ -27,6 +28,10 @@ collections:
     slug: "{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}"
     summary: "{{title}} — {{author}}"
     sortable_fields: ["date", "title"]
+    view_filters:
+      - { label: "খসড়া", field: draft, pattern: true }
+    view_groups:
+      - { label: "বিভাগ", field: category }
     fields:
       - { label: "শিরোনাম", name: title, widget: string }
       - { label: "প্রকাশের তারিখ", name: date, widget: datetime, format: "YYYY-MM-DDTHH:mm:ss.000Z", date_format: "DD/MM/YYYY", time_format: "HH:mm" }
@@ -58,7 +63,7 @@ collections:
       - label: "ধরন"
         name: category
         widget: select
-        options: ["সেমিনার ও আলোচনা", "কুরআন ও হাদিস চর্চা", "প্রতিযোগিতা", "সেবামূলক", "ধর্মীয় অনুষ্ঠান", "সাংস্কৃতিক", "অন্যান্য"]
+        options: ["কুরআন ও হাদিস চর্চা", "ইসলামিক কুইজ", "ক্যাম্পেইন", "সেমিনার ও আলোচনা", "প্রতিযোগিতা", "সেবামূলক", "ধর্মীয় অনুষ্ঠান", "সাংস্কৃতিক", "অন্যান্য"]
       - { label: "স্থান", name: location, widget: string, required: false }
       - { label: "প্রধান ছবি (কভার)", name: image, widget: image, required: false }
       - { label: "সারসংক্ষেপ", name: summary, widget: text, required: false }
@@ -102,8 +107,8 @@ collections:
 
   # ───────────── মডারেটর / মেন্টর (শিক্ষক) ─────────────
   - name: mentors
-    label: "🎓 মডারেটর ও মেন্টর"
-    label_singular: "শিক্ষক"
+    label: "🎓 ক্লাব মডারেটর (শিক্ষক)"
+    label_singular: "মডারেটর"
     folder: content/mentors
     create: true
     extension: md
@@ -118,10 +123,28 @@ collections:
       - label: "দায়িত্ব"
         name: role
         widget: select
-        options: ["প্রধান উপদেষ্টা", "উপদেষ্টা", "মডারেটর", "মেন্টর"]
+        options: ["ক্লাব মডারেটর", "উপদেষ্টা", "মেন্টর"]
       - { label: "পদবি ও বিভাগ", name: designation, widget: string, required: false, hint: "যেমন: সহকারী অধ্যাপক, ইসলাম শিক্ষা বিভাগ" }
       - { label: "ক্রম (১ = সবার আগে)", name: rank, widget: number, value_type: int, min: 1, default: 1 }
       - { label: "ছবি", name: photo, widget: image, required: false }
+
+  # ───────────── কুইজ ─────────────
+  - name: quiz
+    label: "🧠 কুইজ প্রশ্ন"
+    label_singular: "প্রশ্ন"
+    folder: content/quiz
+    create: true
+    extension: md
+    slug: "q-{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}"
+    summary: "{{question}}"
+    fields:
+      - { label: "প্রশ্ন", name: question, widget: string }
+      - { label: "ক) অপশন", name: a, widget: string }
+      - { label: "খ) অপশন", name: b, widget: string }
+      - { label: "গ) অপশন", name: c, widget: string }
+      - { label: "ঘ) অপশন", name: d, widget: string }
+      - { label: "সঠিক উত্তর", name: answer, widget: select, options: [{label: "ক", value: a},{label: "খ", value: b},{label: "গ", value: c},{label: "ঘ", value: d}] }
+      - { label: "ব্যাখ্যা / সূত্র (উত্তরের পর দেখাবে)", name: explanation, widget: text, required: false }
 
   # ───────────── সাইট সেটিংস ─────────────
   - name: settings
@@ -155,6 +178,13 @@ collections:
               - { label: "বাংলা শব্দ", name: bn, widget: string }
               - { label: "বর্ণনা", name: text, widget: text }
           - { label: "Google Search Console ভেরিফিকেশন কোড (ঐচ্ছিক)", name: google_verification, widget: string, required: false, hint: "Search Console যে meta tag দেয়, তার content=\"...\" এর ভেতরের কোডটি।" }
+          - { label: "নামাজ সমন্বয়: ফজর (মিনিট; + দিলে দেরি, − দিলে আগে)", name: prayer_fajr, widget: number, value_type: int, default: 0, required: false }
+          - { label: "যোহর (মিনিট)", name: prayer_dhuhr, widget: number, value_type: int, default: 0, required: false }
+          - { label: "আসর (মিনিট)", name: prayer_asr, widget: number, value_type: int, default: 0, required: false }
+          - { label: "মাগরিব (মিনিট)", name: prayer_maghrib, widget: number, value_type: int, default: 0, required: false }
+          - { label: "এশা (মিনিট)", name: prayer_isha, widget: number, value_type: int, default: 0, required: false }
+          - { label: "আসরের মাযহাব", name: asr_madhab, widget: select, options: [{label: "হানাফি (বাংলাদেশে প্রচলিত)", value: hanafi},{label: "শাফিঈ", value: shafi}], default: hanafi }
+          - { label: "হিজরি তারিখ সমন্বয় (দিন; চাঁদ দেখা অনুযায়ী -১/০/+১)", name: hijri_offset, widget: number, value_type: int, default: -1, min: -2, max: 2, required: false }
           - { label: "ঠিকানা (দুই লাইনে লিখতে পারেন)", name: address, widget: text }
           - { label: "ইমেইল", name: email, widget: string, required: false }
           - { label: "ফোন", name: phone, widget: string, required: false }
