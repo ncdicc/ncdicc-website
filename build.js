@@ -136,8 +136,10 @@ const NAV = [
 
 const cssFile = Buffer.concat([fs.readFileSync(path.join(SRC, 'fonts.css')), fs.readFileSync(path.join(SRC, 'main.css'))]);
 const jsFile = fs.readFileSync(path.join(SRC, 'main.js'));
+const quizFile = fs.readFileSync(path.join(SRC, 'quiz.js'));
 const CSS = `/assets/main.${hash(cssFile)}.css`;
 const JS = `/assets/main.${hash(jsFile)}.js`;
+const QUIZ_JS = `/assets/quiz.${hash(quizFile)}.js`;
 
 const PRELOADER_CSS = `#preloader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;background:radial-gradient(circle at 50% 38%,#10337f 0%,#071a45 55%,#030a1c 100%);clip-path:circle(150% at 50% 50%);transition:clip-path 1s cubic-bezier(.7,0,.2,1),opacity .9s ease .1s,visibility 0s linear 1s;color:#fff;font-family:'Hind Siliguri',system-ui,sans-serif}
 .pl-skip #preloader,.no-js #preloader{display:none}#preloader.done{opacity:0;visibility:hidden;clip-path:circle(0% at 50% 50%)}
@@ -454,7 +456,7 @@ function quizPage() {
 <section class="section"><div class="container narrow"><div id="quiz" class="quiz"><p class="empty">কুইজ লোড হচ্ছে…</p></div>
 <script type="application/json" id="quiz-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
 <noscript><p class="empty">কুইজ খেলতে JavaScript চালু থাকা প্রয়োজন।</p></noscript></div></section>`;
-  write('quiz/index.html', layout({ title: 'ইসলামিক কুইজ', url: '/quiz/', nav: 'quiz', body, desc: 'NCDICC ইসলামিক কুইজ — নিজের ইসলামি জ্ঞান যাচাই করুন, প্রতিটি প্রশ্নের ব্যাখ্যাসহ।', scripts: '<script src="/assets/quiz.js" defer></script>\n', ld: [crumbs([['হোম', '/'], ['কুইজ', '/quiz/']])] }));
+  write('quiz/index.html', layout({ title: 'ইসলামিক কুইজ', url: '/quiz/', nav: 'quiz', body, desc: 'NCDICC ইসলামিক কুইজ — নিজের ইসলামি জ্ঞান যাচাই করুন, প্রতিটি প্রশ্নের ব্যাখ্যাসহ।', scripts: `<script src="${QUIZ_JS}" defer></script>\n`, ld: [crumbs([['হোম', '/'], ['কুইজ', '/quiz/']])] }));
 }
 
 function panelPage() {
@@ -525,7 +527,7 @@ fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(DIST, CSS), cssFile);
 fs.writeFileSync(path.join(DIST, JS), jsFile);
 fs.writeFileSync(path.join(DIST, 'assets/site.css'), cssFile); // un-hashed copy used by the admin live preview
-fs.copyFileSync(path.join(SRC, 'quiz.js'), path.join(DIST, 'assets/quiz.js'));
+fs.writeFileSync(path.join(DIST, QUIZ_JS), quizFile);
 try { fs.writeFileSync(path.join(DIST, 'version.txt'), fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim() + '\n'); } catch { /* optional */ }
 await processImages();
 home(); about(); activitiesPages(); blogPages(); quizPage(); panelPage(); galleryPage(); contactPages(); seoFiles();
