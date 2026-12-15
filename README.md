@@ -57,3 +57,6 @@ Netlify → আপনার সাইট → **Project configuration → Forms �
 npm install
 npm start      # http://localhost:8080
 ```
+
+## ফর্ম → Google Sheet + ইমেইল
+`GOOGLE-SHEET-SETUP.md` ফাইলের ধাপগুলো একবার করুন। তারপর অ্যাডমিনের সাইট সেটিংসে Google Sheet ফর্ম লিংক বসান।

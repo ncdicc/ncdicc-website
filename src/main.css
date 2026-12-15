@@ -251,7 +251,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 /* Hijri welcome card (sits beside / over the club logo) */
 .hijri-card{position:absolute;left:-10%;bottom:-3%;width:64%;padding:1rem 1.15rem 1rem;border-radius:22px;color:#fff;overflow:hidden;
   background:linear-gradient(155deg,rgba(7,26,69,.92),rgba(11,58,168,.78));border:1.5px solid rgba(224,168,46,.75);
-  box-shadow:0 24px 50px -16px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(8px);animation:hj-float 7s ease-in-out infinite}
+  box-shadow:0 24px 50px -16px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(8px)}
 @keyframes hj-float{50%{transform:translateY(-8px)}}
 .hj-star{position:absolute;right:-26px;top:-26px;width:120px;color:var(--gold);opacity:.22;animation:spin 50s linear infinite}
 .hj-top{display:flex;flex-direction:column;gap:.1rem;position:relative}
@@ -269,7 +269,7 @@ a,button{-webkit-tap-highlight-color:transparent}
   .hero-art{aspect-ratio:auto;max-width:360px;display:grid;justify-items:center}
   .hero-star{inset:-4% -2% auto;height:78%;width:104%}
   .hero-logo.main{position:relative;left:auto;top:auto;width:62%}
-  .hijri-card{position:relative;left:auto;bottom:auto;width:100%;margin-top:-1.4rem;text-align:left;animation:none}
+  .hijri-card{left:4%;bottom:-2%;width:92%;text-align:left}
 }
 
 /* Prayer widget */
@@ -319,3 +319,18 @@ html,body{overflow-x:clip}
 .q-fb{margin-top:1rem}.q-fb p{margin:0 0 .8rem;padding:.8rem 1rem;border-radius:14px}.q-fb .ok{background:#e5f6ea;color:#14602c}.q-fb .no{background:#fde8e6;color:#8a1f14}
 .q-ring{width:130px;height:130px;display:block;margin:0 auto -.2rem}.q-score{display:flex;justify-content:center;align-items:baseline;gap:.3rem;margin:-5.2rem 0 3.2rem;font-family:var(--serif)}.q-score b{font-size:2.4rem;color:var(--navy-900)}
 .btn.light-dark{background:#fff;border-color:var(--line);color:var(--navy-900)}.btn.light-dark:hover{border-color:var(--gold)}
+
+/* Hijri welcome card: slides in after the opening, stays ~9s, slides away so the logo is visible */
+.js .hijri-card{opacity:0;visibility:hidden;pointer-events:none}
+.js.ready .hijri-card{animation:hj-slide 10.5s cubic-bezier(.22,.8,.25,1) .9s both}
+@keyframes hj-slide{
+  0%{opacity:0;visibility:visible;transform:translateX(-70px) scale(.96)}
+  7%{opacity:1;transform:none}
+  91%{opacity:1;visibility:visible;transform:none}
+  100%{opacity:0;visibility:hidden;transform:translateX(-50px) scale(.97)}
+}
+@media(prefers-reduced-motion:reduce){.js .hijri-card{opacity:1;visibility:visible}}
+
+.pn-next{font-size:.82rem;color:#aebbe8;margin:.45rem 0 .1rem}
+.to-top{bottom:5.2rem;right:1rem}
+@media(max-width:900px){.to-top{bottom:calc(84px + env(safe-area-inset-bottom))}}

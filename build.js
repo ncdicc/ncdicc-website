@@ -54,7 +54,7 @@ const defaults = {
     { en: 'Culture', bn: 'সংস্কৃতি', text: 'কিরাত, হামদ-নাত, লেখালেখি ও বক্তৃতার মাধ্যমে সুস্থ ও সৃজনশীল ইসলামি সংস্কৃতির চর্চা।' }
   ],
   notices: [], google_verification: '',
-  prayer_fajr: 0, prayer_dhuhr: 0, prayer_asr: 0, prayer_maghrib: 0, prayer_isha: 0, asr_madhab: 'hanafi', hijri_offset: -1,
+  prayer_fajr: 0, prayer_dhuhr: 0, prayer_asr: 0, prayer_maghrib: 0, prayer_isha: 0, asr_madhab: 'hanafi', hijri_offset: -1, form_script_url: '',
   email: '', phone: '', address: 'নৌবাহিনী কলেজ, ঢাকা\nঢাকা ক্যান্টনমেন্ট',
   facebook: '', youtube: '', instagram: '', whatsapp: '', site_url: ''
 };
@@ -136,10 +136,8 @@ const NAV = [
 
 const cssFile = Buffer.concat([fs.readFileSync(path.join(SRC, 'fonts.css')), fs.readFileSync(path.join(SRC, 'main.css'))]);
 const jsFile = fs.readFileSync(path.join(SRC, 'main.js'));
-const quizFile = fs.readFileSync(path.join(SRC, 'quiz.js'));
 const CSS = `/assets/main.${hash(cssFile)}.css`;
 const JS = `/assets/main.${hash(jsFile)}.js`;
-const QUIZ_JS = `/assets/quiz.${hash(quizFile)}.js`;
 
 const PRELOADER_CSS = `#preloader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;background:radial-gradient(circle at 50% 38%,#10337f 0%,#071a45 55%,#030a1c 100%);clip-path:circle(150% at 50% 50%);transition:clip-path 1s cubic-bezier(.7,0,.2,1),opacity .9s ease .1s,visibility 0s linear 1s;color:#fff;font-family:'Hind Siliguri',system-ui,sans-serif}
 .pl-skip #preloader,.no-js #preloader{display:none}#preloader.done{opacity:0;visibility:hidden;clip-path:circle(0% at 50% 50%)}
@@ -336,6 +334,7 @@ function home() {
     <div class="prayer-head"><strong>নামাজের সময় · ঢাকা</strong><span id="prayer-date"></span></div>
     <div class="prayer-now"><span class="pn-label" id="pn-label">চলমান ওয়াক্ত</span><b id="pn-name">—</b><span class="pn-left" id="pn-left"></span></div>
     <div class="prayer-bar"><i id="pn-fill"></i></div>
+    <div class="pn-next" id="pn-next"></div>
     <div class="prayer-list" id="prayer-list">${['ফজর', 'সূর্যোদয়', 'যোহর', 'আসর', 'মাগরিব', 'এশা'].map((n) => `<div><b>${n}</b><span>··:··</span></div>`).join('')}</div>
     <small>ঢাকার জন্য গণনা · স্থানীয় জামাত/ইসলামিক ফাউন্ডেশনের সময়সূচির সঙ্গে সামান্য পার্থক্য হতে পারে</small>
   </div>
@@ -456,7 +455,7 @@ function quizPage() {
 <section class="section"><div class="container narrow"><div id="quiz" class="quiz"><p class="empty">কুইজ লোড হচ্ছে…</p></div>
 <script type="application/json" id="quiz-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
 <noscript><p class="empty">কুইজ খেলতে JavaScript চালু থাকা প্রয়োজন।</p></noscript></div></section>`;
-  write('quiz/index.html', layout({ title: 'ইসলামিক কুইজ', url: '/quiz/', nav: 'quiz', body, desc: 'NCDICC ইসলামিক কুইজ — নিজের ইসলামি জ্ঞান যাচাই করুন, প্রতিটি প্রশ্নের ব্যাখ্যাসহ।', scripts: `<script src="${QUIZ_JS}" defer></script>\n`, ld: [crumbs([['হোম', '/'], ['কুইজ', '/quiz/']])] }));
+  write('quiz/index.html', layout({ title: 'ইসলামিক কুইজ', url: '/quiz/', nav: 'quiz', body, desc: 'NCDICC ইসলামিক কুইজ — নিজের ইসলামি জ্ঞান যাচাই করুন, প্রতিটি প্রশ্নের ব্যাখ্যাসহ।', scripts: '<script src="/assets/quiz.js" defer></script>\n', ld: [crumbs([['হোম', '/'], ['কুইজ', '/quiz/']])] }));
 }
 
 function panelPage() {
@@ -487,7 +486,7 @@ function galleryPage() {
 function contactPages() {
   const body = `${pageHead('যোগাযোগ', 'আমাদের সঙ্গে যোগাযোগ করুন', 'সদস্যপদ, লেখা জমা, প্রশ্ন বা পরামর্শ — যেকোনো কিছুর জন্য লিখুন।')}
 <section class="section"><div class="container contact-grid">
-  <form name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field" class="form">
+  <form name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field"${S.form_script_url ? ` data-sheet="${esc(S.form_script_url)}"` : ''} class="form">
     <input type="hidden" name="form-name" value="contact"><p class="hp"><label>এটি পূরণ করবেন না: <input name="bot-field"></label></p>
     <label>বিষয়<select name="subject" id="subject"><option value="member">সদস্য হতে চাই</option><option value="write">লেখা জমা দিতে চাই</option><option value="question">প্রশ্ন / পরামর্শ</option><option value="other">অন্যান্য</option></select></label>
     <label>আপনার নাম<input name="name" required autocomplete="name"></label>
@@ -527,7 +526,7 @@ fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(DIST, CSS), cssFile);
 fs.writeFileSync(path.join(DIST, JS), jsFile);
 fs.writeFileSync(path.join(DIST, 'assets/site.css'), cssFile); // un-hashed copy used by the admin live preview
-fs.writeFileSync(path.join(DIST, QUIZ_JS), quizFile);
+fs.copyFileSync(path.join(SRC, 'quiz.js'), path.join(DIST, 'assets/quiz.js'));
 try { fs.writeFileSync(path.join(DIST, 'version.txt'), fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim() + '\n'); } catch { /* optional */ }
 await processImages();
 home(); about(); activitiesPages(); blogPages(); quizPage(); panelPage(); galleryPage(); contactPages(); seoFiles();

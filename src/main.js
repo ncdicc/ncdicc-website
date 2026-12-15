@@ -49,9 +49,14 @@
     var msg = $('.form-msg', form), btn = $('button[type=submit]', form);
     form.addEventListener('submit', function (e) {
       e.preventDefault(); btn.disabled = true; var old = btn.textContent; btn.textContent = 'পাঠানো হচ্ছে…';
-      var body = new URLSearchParams(new FormData(form)).toString();
-      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); msg.className = 'form-msg ok'; msg.textContent = '✔ ধন্যবাদ! আপনার তথ্য পাঠানো হয়েছে। আমরা শীঘ্রই যোগাযোগ করব ইনশাআল্লাহ।'; msg.hidden = false; form.reset(); })
+      var fd = new FormData(form), body = new URLSearchParams(fd).toString(), sheet = form.getAttribute('data-sheet'), jobs = [], okAny = false;
+      jobs.push(fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body }).then(function (r) { if (r.ok) okAny = true; }).catch(function () {}));
+      if (sheet) {
+        var obj = {}; fd.forEach(function (v, k) { if (k !== 'bot-field' && k !== 'form-name') obj[k] = v; });
+        jobs.push(fetch(sheet, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) }).then(function () { okAny = true; }).catch(function () {}));
+      }
+      Promise.all(jobs)
+        .then(function () { if (!okAny) throw new Error('fail'); msg.className = 'form-msg ok'; msg.textContent = '✔ ধন্যবাদ! আপনার তথ্য পাঠানো হয়েছে। আমরা শীঘ্রই যোগাযোগ করব ইনশাআল্লাহ।'; msg.hidden = false; form.reset(); })
         .catch(function () { msg.className = 'form-msg err'; msg.textContent = 'দুঃখিত, পাঠানো যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন অথবা সরাসরি ফেসবুক পেজে মেসেজ দিন।'; msg.hidden = false; })
         .then(function () { btn.disabled = false; btn.textContent = old; msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     });
@@ -184,17 +189,18 @@
     var off = (pr.getAttribute('data-off') || '0,0,0,0,0').split(',').map(Number), mad = pr.getAttribute('data-madhab') || 'hanafi';
     var now = new Date(), y = dhakaYMD(now), day = function (k) { var d = new Date(Date.UTC(y[0], y[1] - 1, y[2] + k)); return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()]; };
     var T = timesFor(y, off, mad), Y = timesFor(day(-1), off, mad), N = timesFor(day(1), off, mad); if (!T) return null;
-    var n = +now, cur = null, from, to, next, nextAt;
-    if (n < +T.fajr) { cur = 'isha'; from = Y.isha; to = T.fajr; }
-    else if (n < +T.sunrise) { cur = 'fajr'; from = T.fajr; to = T.sunrise; }
-    else if (n < +T.dhuhr) { next = 'dhuhr'; nextAt = T.dhuhr; from = T.sunrise; to = T.dhuhr; }
-    else if (n < +T.asr) { cur = 'dhuhr'; from = T.dhuhr; to = T.asr; }
-    else if (n < +T.maghrib) { cur = 'asr'; from = T.asr; to = T.maghrib; }
-    else if (n < +T.isha) { cur = 'maghrib'; from = T.maghrib; to = T.isha; }
-    else { cur = 'isha'; from = T.isha; to = N.fajr; }
-    return { T: T, now: now, n: n, cur: cur, from: from, to: to, next: next, nextAt: nextAt, fri: new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short' }).format(now) === 'Fri' };
+    var n = +now, cur, from, to, nx, nxAt, MAK = 15 * 60000;
+    if (n < +T.fajr) { cur = 'isha'; from = Y.isha; to = T.fajr; nx = 'fajr'; nxAt = T.fajr; }
+    else if (n < +T.sunrise) { cur = 'fajr'; from = T.fajr; to = T.sunrise; nx = 'sunrise'; nxAt = T.sunrise; }
+    else if (n < +T.sunrise + MAK) { cur = 'sunrise'; from = T.sunrise; to = new Date(+T.sunrise + MAK); nx = 'duha'; nxAt = to; }
+    else if (n < +T.dhuhr) { cur = 'duha'; from = new Date(+T.sunrise + MAK); to = T.dhuhr; nx = 'dhuhr'; nxAt = T.dhuhr; }
+    else if (n < +T.asr) { cur = 'dhuhr'; from = T.dhuhr; to = T.asr; nx = 'asr'; nxAt = T.asr; }
+    else if (n < +T.maghrib) { cur = 'asr'; from = T.asr; to = T.maghrib; nx = 'maghrib'; nxAt = T.maghrib; }
+    else if (n < +T.isha) { cur = 'maghrib'; from = T.maghrib; to = T.isha; nx = 'isha'; nxAt = T.isha; }
+    else { cur = 'isha'; from = T.isha; to = N.fajr; nx = 'fajr'; nxAt = N.fajr; }
+    return { T: T, now: now, n: n, cur: cur, from: from, to: to, next: nx, nextAt: nxAt, fri: new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short' }).format(now) === 'Fri' };
   }
-  function nameOf(k, fri) { if (k === 'dhuhr' && fri) return 'জুমআ / যোহর'; for (var i = 0; i < DAYS.length; i++) if (DAYS[i][1] === k) return DAYS[i][0]; return ''; }
+  function nameOf(k, fri) { if (k === 'sunrise') return 'সূর্যোদয় (নামাজ মাকরূহ সময়)'; if (k === 'duha') return 'ইশরাক/চাশতের সময় (নফল)'; if (k === 'dhuhr' && fri) return 'জুমআ / যোহর'; for (var i = 0; i < DAYS.length; i++) if (DAYS[i][1] === k) return DAYS[i][0]; return ''; }
 
   function paintPrayer() {
     var s = state(); if (!s) { if (pr) pr.style.display = 'none'; return; }
@@ -202,16 +208,13 @@
       $('#prayer-list').innerHTML = DAYS.map(function (d) {
         return '<div' + (d[1] === s.cur ? ' class="active"' : '') + '><b>' + (d[1] === 'dhuhr' && s.fri ? 'জুমআ' : d[0]) + '</b><span>' + clock(s.T[d[1]]) + '</span></div>';
       }).join('');
-      if (s.cur) {
-        $('#pn-label').textContent = 'চলমান ওয়াক্ত'; $('#pn-name').textContent = nameOf(s.cur, s.fri);
-        $('#pn-left').textContent = 'শেষ হতে বাকি ' + left(s.to - s.n);
-      } else {
-        $('#pn-label').textContent = 'পরবর্তী ওয়াক্ত'; $('#pn-name').textContent = nameOf(s.next, s.fri);
-        $('#pn-left').textContent = 'শুরু হতে বাকি ' + left(s.nextAt - s.n);
-      }
+      var fard = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].indexOf(s.cur) > -1;
+      $('#pn-label').textContent = fard ? 'চলমান ওয়াক্ত' : 'এখন'; $('#pn-name').textContent = nameOf(s.cur, s.fri);
+      $('#pn-left').textContent = (fard ? 'ওয়াক্ত শেষ হতে বাকি ' : (s.cur === 'duha' ? 'যোহরের ওয়াক্ত শুরু হতে বাকি ' : 'মাকরূহ সময় শেষ হতে বাকি ')) + left(s.to - s.n);
+      var nxEl = $('#pn-next'); if (nxEl) nxEl.textContent = 'পরবর্তী: ' + (s.next === 'duha' ? 'ইশরাক/চাশত' : s.next === 'sunrise' ? 'সূর্যোদয়' : nameOf(s.next, s.fri)) + ' · ' + clock(s.nextAt) + ' (আর ' + left(s.nextAt - s.n) + ')';
       $('#pn-fill').style.transform = 'scaleX(' + Math.min(1, Math.max(0, (s.n - s.from) / (s.to - s.from))) + ')';
     }
-    var nowEl = $('#hj-now'); if (nowEl) nowEl.innerHTML = s.cur ? '<span class="dot"></span>এখন ' + nameOf(s.cur, s.fri) + ' এর ওয়াক্ত' : '<span class="dot idle"></span>পরবর্তী: ' + nameOf(s.next, s.fri) + ' · ' + clock(s.nextAt);
+    var nowEl = $('#hj-now'); if (nowEl) nowEl.innerHTML = (['fajr','dhuhr','asr','maghrib','isha'].indexOf(s.cur) > -1) ? '<span class="dot"></span>এখন ' + nameOf(s.cur, s.fri) + ' এর ওয়াক্ত' : '<span class="dot idle"></span>এখন ' + nameOf(s.cur, s.fri);
   }
   function paintHijri() {
     if (!hc) return;

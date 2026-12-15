@@ -1,7 +1,7 @@
 # NCDICC admin panel (Decap CMS). Log in at  https://YOUR-SITE.netlify.app/admin/
 backend:
   name: github
-  repo: ncdicc/ncdicc-website   # <-- change this to your GitHub repo
+  repo: YOUR_GITHUB_USERNAME/ncdicc-website   # <-- change this to your GitHub repo
   branch: main
 
 # For testing on your own computer: run `npx decap-server` next to `npm start`, then open /admin/
@@ -185,6 +185,7 @@ collections:
           - { label: "এশা (মিনিট)", name: prayer_isha, widget: number, value_type: int, default: 0, required: false }
           - { label: "আসরের মাযহাব", name: asr_madhab, widget: select, options: [{label: "হানাফি (বাংলাদেশে প্রচলিত)", value: hanafi},{label: "শাফিঈ", value: shafi}], default: hanafi }
           - { label: "হিজরি তারিখ সমন্বয় (দিন; চাঁদ দেখা অনুযায়ী -১/০/+১)", name: hijri_offset, widget: number, value_type: int, default: -1, min: -2, max: 2, required: false }
+          - { label: "Google Sheet ফর্ম লিংক (Apps Script Web App URL — ঐচ্ছিক)", name: form_script_url, widget: string, required: false, hint: "গাইড: GOOGLE-SHEET-SETUP.md। বসালে সদস্য ফর্মের উত্তর নিজে নিজে Google Sheet-এ জমা হবে ও ইমেইল আসবে।" }
           - { label: "ঠিকানা (দুই লাইনে লিখতে পারেন)", name: address, widget: text }
           - { label: "ইমেইল", name: email, widget: string, required: false }
           - { label: "ফোন", name: phone, widget: string, required: false }
